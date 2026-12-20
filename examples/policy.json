@@ -1,0 +1,7 @@
+{
+  "critical": ["etc/passwd", "etc/shadow", "etc/sudoers", "etc/sudoers.d/*", "*/.ssh/authorized_keys",
+               "etc/ssh/sshd_config", "etc/pam.d/*", "etc/ld.so.preload"],
+  "high": ["usr/local/bin/*", "etc/cron*", "etc/cron*/*", "etc/systemd/system/*", "etc/app/*", "*.sh"],
+  "ignore": ["*.swp", "__pycache__"],
+  "expected": ["var/log/*"]
+}
