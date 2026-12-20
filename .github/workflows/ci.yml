@@ -1,0 +1,35 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      - name: Intrusion demo must be caught
+        run: |
+          python examples/demo.py
+          python - <<'PY'
+          import json
+          r = json.load(open("examples/out/report.json"))
+          assert r["summary"] == {"critical": 3, "high": 5, "medium": 1, "low": 0, "info": 2}, r["summary"]
+          crit = sorted(c["path"] for c in r["changes"] if c["severity"] == "critical")
+          assert crit == ["etc/passwd", "home/app/.ssh/authorized_keys", "usr/local/bin/report"], crit
+          print("demo OK")
+          PY
+      - name: A tampered baseline must be refused
+        env:
+          FIMWATCH_KEY: demo-key-not-for-production
+        run: |
+          sed -i 's/"size": 69/"size": 70/' examples/out/baseline.json
+          set +e; fimwatch check examples/out/host --baseline examples/out/baseline.json; code=$?; set -e
+          test "$code" = "2"
