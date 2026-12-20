@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fimwatch"
+version = "0.1.0"
+description = "File integrity monitoring: HMAC-signed baselines of a directory tree and severity-ranked change reports."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Nikhil Bhatt" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+fimwatch = "fimwatch.cli:main"
+
+[tool.setuptools]
+packages = ["fimwatch"]
